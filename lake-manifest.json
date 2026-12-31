@@ -7,10 +7,10 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "b97c6b8c872d518d11a63995fc42d5cd81759d35",
+   "rev": "4f40184fd0023550ad53b494661eb00b2b4079d3",
    "name": "ModalLogic",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "v0.1.0",
+   "inputRev": "v0.2.0",
    "inherited": false,
    "configFile": "lakefile.toml"
   },

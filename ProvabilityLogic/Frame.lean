@@ -103,6 +103,7 @@ theorem converselyWellFounded_iff_no_ascending :
   rw [ConverselyWellFounded, wellFounded_iff_isEmpty_descending_chain, isEmpty_subtype]
   simp
 
+/-- Conversely well-founded frames are irreflexive. -/
 theorem ConverselyWellFounded.not_access_self (h : ConverselyWellFounded F) : Irreflexive F :=
   fun w hw => h.irrefl.irrefl w hw
 
