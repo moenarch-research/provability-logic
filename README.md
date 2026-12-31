@@ -42,8 +42,8 @@ Then `import ProvabilityLogic`, or a single module. Version 0.1.0 is built with 
 
 Missing are:
 
-* Solovay’s theorem, that GL proves every formula that is provable in Peano arithmetic under all interpretations;
-* a proof that Peano arithmetic, or any other concrete theory of arithmetic, satisfies the derivability conditions and has fixed points. `ProvabilityLogic.Arithmetic` takes both as hypotheses, and its models of them are modal;
+* Solovay’s theorem, that GL proves every formula that is provable in Peano arithmetic under all interpretations. [arithmetic-bridge](https://github.com/moenarch-research/arithmetic-bridge) has it for the GL of this library;
+* a proof that Peano arithmetic, or any other concrete theory of arithmetic, satisfies the derivability conditions and has fixed points. `ProvabilityLogic.Arithmetic` takes both as hypotheses, and its models of them are modal. [arithmetic-bridge](https://github.com/moenarch-research/arithmetic-bridge) proves both for theories that contain IΣ₁;
 * the existence of fixed points of modalized formulas (de Jongh and Sambin). Only uniqueness is proved;
 * the logic GLS and logics with several provability operators.
 
