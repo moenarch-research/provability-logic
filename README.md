@@ -4,6 +4,8 @@
 
 The provability logic GL (Gödel–Löb), in Lean 4 on top of Mathlib and [modal-logic](https://github.com/moenarch-research/modal-logic): completeness, a decision procedure, and Löb’s theorem for any theory with the derivability conditions and the fixed points that its proof needs.
 
+**[Tour with examples](https://moenarch-research.github.io/provability-logic/)** · [all definitions and theorems](https://moenarch-research.github.io/provability-logic/reference/)
+
 ## Contents
 
 | Module | What it covers |
@@ -46,6 +48,17 @@ Missing are:
 * the logic GLS and logics with several provability operators.
 
 The decision procedure goes through all truth-value assignments to the atoms and boxes of the formula. It is meant for small formulas.
+
+## Related work
+
+These Lean 4 projects go further on the side of arithmetic, which this library leaves open:
+
+* [FormalizedFormalLogic/Foundation](https://github.com/FormalizedFormalLogic/Foundation) proves the derivability conditions for theories of arithmetic, Löb’s theorem and both incompleteness theorems, and Solovay’s theorem for Σ₁-sound theories that contain IΣ₁. It also has the fixed-point theorem of de Jongh and Sambin, interpolation, and a classification of provability logics. [FormalizedFormalLogic/ProvabilityLogic](https://github.com/FormalizedFormalLogic/ProvabilityLogic) contains sequent calculi, and the decidability of GL by way of them.
+* [typhdotcom/incomplete](https://github.com/typhdotcom/incomplete) proves Löb’s and Solovay’s theorems for a specification of Lean’s own type theory.
+* [mgignoux/lean4-gl-coalgebras](https://github.com/mgignoux/lean4-gl-coalgebras) proves Craig interpolation for GL with non-wellfounded proofs.
+* In [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers), `PaperLib.Logic.Modal.ProvabilityCompleteness` has soundness and finite completeness of GL, and `PaperLib.Logic.Arithmetic.LobIncompleteness` has the diagonal lemma, incompleteness and Löb’s theorem.
+
+This library is smaller. It keeps the modal side and the abstract argument apart: Löb’s theorem is proved for any theory with the derivability conditions and Löb sentences, without coding of syntax. `decide` settles small formulas of GL in Lean’s kernel.
 
 ## Checks
 
