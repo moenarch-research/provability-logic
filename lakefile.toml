@@ -1,0 +1,26 @@
+name = "ProvabilityLogic"
+version = "0.1.0"
+description = "Provability logic GL: Löb frames, a Hilbert system with completeness for finite frames, and Löb's theorem from the derivability conditions and fixed points"
+keywords = ["logic", "modal logic", "provability logic", "incompleteness"]
+homepage = "https://github.com/moenarch-research/provability-logic"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["ProvabilityLogic"]
+testDriver = "ProvabilityLogicTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "ModalLogic"
+git = "https://github.com/moenarch-research/modal-logic"
+rev = "v0.1.0"
+
+[[lean_lib]]
+name = "ProvabilityLogic"
+
+[[lean_lib]]
+name = "ProvabilityLogicTest"
+globs = ["ProvabilityLogicTest.+"]
