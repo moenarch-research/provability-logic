@@ -102,6 +102,8 @@ def con (box : S → S) : S := T.not (box T.bot)
 
 variable {T} {box : S → S} {A B C : S}
 
+/-- The diagonal lemma gives the fixed points for Löb’s proof, if it covers the functions `X ↦ (□X →
+A)`. -/
 theorem DiagonalLemma.hasLoebSentences {K : Set (S → S)} (h : T.DiagonalLemma K)
     (hK : ∀ A, (fun X => T.imp (box X) A) ∈ K) : T.HasLoebSentences box :=
   fun A => h _ (hK A)
@@ -119,6 +121,7 @@ theorem trans (h₁ : T.Provable (T.imp A B)) (h₂ : T.Provable (T.imp B C)) :
     T.Provable (T.imp A C) :=
   of₂ h₁ h₂ fun v hv => by simp only [hv.imp_iff]; tauto
 
+/-- A provability operator preserves provable implications. -/
 theorem HBL.mono (h : T.HBL box) (hAB : T.Provable (T.imp A B)) :
     T.Provable (T.imp (box A) (box B)) :=
   T.mp (h.d2 A B) (h.d1 hAB)
@@ -221,10 +224,12 @@ theorem Proves.arithmetical_soundness {T : Theory S} {box : S → S} (h : T.HBL 
   induction hφ with
   | taut hφ => exact T.taut (hφ.map (T.realize box f) rfl fun _ _ => rfl)
   | axiomK φ ψ => exact h.d2 _ _
-  | loeb φ => exact Theory.formalized_loeb h hd _
+  | ax hφ =>
+    obtain ⟨φ, rfl⟩ := hφ
+    exact Theory.formalized_loeb h hd _
   | dual φ =>
     refine T.taut fun v hv => ?_
-    simp only [Theory.realize, biimp, Formula.conj, Formula.neg, Theory.not, hv.imp_iff]
+    simp only [Theory.realize, Formula.biimp, Formula.conj, Formula.neg, Theory.not, hv.imp_iff]
     tauto
   | mp _ _ ih₁ ih₂ => exact T.mp ih₁ ih₂
   | nec _ ih => exact h.d1 ih
@@ -249,6 +254,7 @@ theorem hasLoebSentences_glTheory : (glTheory Atom).HasLoebSentences .box := by
     simp only [glTheory, hv.imp_iff, hv.biimp_iff]
     tauto
 
+/-- GL, as a theory, is consistent. -/
 theorem consistent_glTheory : (glTheory Atom).Consistent := not_proves_falsum
 
 /-- A theory whose sentences are the sets of natural numbers. Read `A n` as "`A` is true at stage
@@ -263,8 +269,10 @@ def stageTheory : Theory (ℕ → Prop) where
 /-- "Provable" at a stage means true at all earlier stages. -/
 def stageBox (A : ℕ → Prop) : ℕ → Prop := fun n => ∀ m < n, A m
 
+/-- The theory of stages is consistent. -/
 theorem consistent_stageTheory : stageTheory.Consistent := fun h => h 0
 
+/-- The box of the theory of stages satisfies the derivability conditions. -/
 theorem hbl_stageTheory : stageTheory.HBL stageBox where
   d1 h _ _ _ := h _
   d2 _ _ _ h hA m hm := h m hm (hA m hm)
@@ -285,6 +293,7 @@ theorem diagonalLemma_stageTheory : stageTheory.DiagonalLemma stageLocal := by
     exact hf _ _ n fun m hm => ⟨fun ⟨_, h⟩ => h, fun h => ⟨hm, h⟩⟩
   exact ⟨G, fun n => (hG n).mp, fun n => (hG n).mpr⟩
 
+/-- The theory of stages has the fixed points that Löb’s proof needs. -/
 theorem hasLoebSentences_stageTheory : stageTheory.HasLoebSentences stageBox :=
   diagonalLemma_stageTheory.hasLoebSentences fun _ _ _ _ h =>
     imp_congr (forall₂_congr h) Iff.rfl

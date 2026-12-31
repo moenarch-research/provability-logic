@@ -7,6 +7,5 @@ module
 
 public import ProvabilityLogic.Arithmetic
 public import ProvabilityLogic.Completeness
-public import ProvabilityLogic.Decide
 public import ProvabilityLogic.Frame
 public import ProvabilityLogic.Hilbert

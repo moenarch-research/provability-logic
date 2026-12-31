@@ -92,6 +92,108 @@ example : ∃ T : Theory Prop, ¬ T.Consistent ∧ T.HBL id ∧ T.Provable (T.co
   ⟨⟨False, fun A B => A → B, fun _ => True, fun _ => trivial, fun _ _ => trivial⟩,
     fun h => h trivial, ⟨fun _ => trivial, fun _ _ => trivial, fun _ => trivial⟩, trivial⟩
 
+/-! ### Substitution -/
+
+/-- Substituting truth for `p` in `□p → p` gives a theorem, though `□p → p` is none. So the converse
+of `Proves.subst` fails. -/
+example : ¬ Proves (.imp (.box p) p) ∧
+    Proves (Formula.subst (fun _ => verum) (.imp (.box p) p) : Formula Unit) :=
+  ⟨not_proves_reflection (), .taut fun _ hv => (hv.imp_iff _ _).mpr fun _ => hv.verum_iff.mpr ⟨⟩⟩
+
+/-! ### Reading modal formulas in a theory -/
+
+/-- `□⊥` says that there is no earlier stage: it is true at stage 0 only. -/
+example (f : Unit → ℕ → Prop) (n : ℕ) :
+    stageTheory.realize stageBox f (.box .falsum) n ↔ n = 0 :=
+  ⟨fun h => Nat.eq_zero_of_not_pos (h 0), fun h m hm => by omega⟩
+
+/-- A diamond says "at some earlier stage", as the dual of "at all earlier stages". -/
+example (f : Unit → ℕ → Prop) (n : ℕ) :
+    stageTheory.realize stageBox f (.diamond p) n ↔ ∃ m < n, f () m := by
+  change ¬ (∀ m < n, ¬ f () m) ↔ _
+  push Not
+  rfl
+
+/-- An implication between two atoms is read as the implication of the two sentences. -/
+example : ¬ stageTheory.Provable (stageTheory.realize stageBox
+    (fun b n => if b then n = 0 else n = 1) (.imp (.atom true) (.atom false))) :=
+  fun h => absurd (h 0 rfl) Nat.zero_ne_one
+
+/-- What the reading adds: GL does not prove `□p → p`, and neither is it a theorem of the stages for
+every `p`; for the sentence "true" it is. -/
+example : ¬ stageTheory.Provable
+      (stageTheory.realize stageBox (fun _ _ => False) (.imp (.box p) p)) ∧
+    stageTheory.Provable (stageTheory.realize stageBox (fun _ _ => True) (.imp (.box p) p)) :=
+  ⟨fun h => h 0 fun _ hm => absurd hm (Nat.not_lt_zero _), fun _ _ => trivial⟩
+
+/-- In GL as a theory, with `□` as provability and each atom as itself, a formula without diamonds
+expresses itself; a diamond becomes `¬□¬`. -/
+example : (glTheory Unit).realize .box .atom (.imp (.box p) (.diamond p)) =
+    .imp (.box p) (neg (.box (neg p))) := rfl
+
+/-! ### Building frames -/
+
+/-- The new root sees every old world, nothing sees the root, and the old steps are kept. -/
+example : (∀ b, (addRoot twoStep).access none (some b)) ∧
+    (∀ w, ¬ (addRoot twoStep).access w none) ∧
+    ∀ a b, (addRoot twoStep).access (some a) (some b) ↔ twoStep.access a b :=
+  ⟨fun _ => trivial, fun w => by cases w <;> exact id, fun _ _ => Iff.rfl⟩
+
+/-- A root below two steps gives three: `□□⊥` is valid before and not after. -/
+example : Valid twoStep (.box (.box (.falsum : Formula Unit))) ∧
+    ¬ Valid (addRoot twoStep) (.box (.box (.falsum : Formula Unit))) :=
+  ⟨fun _ _ _ h _ h' => Bool.false_ne_true (h'.1.symm.trans h.2),
+    fun h => h (fun _ _ => True) none (some false) trivial (some true) ⟨rfl, rfl⟩⟩
+
+/-- `isGL_addRoot` needs its hypothesis: a loop stays a loop. -/
+example : ¬ IsGL (addRoot loop) := fun h => h.not_access_self (some ()) trivial
+
+/-- Side by side, no world of one part sees the other part. -/
+example : (∀ a b, ¬ (sumFrame twoStep loop).access (.inl a) (.inr b)) ∧
+    ∀ a b, ¬ (sumFrame twoStep loop).access (.inr b) (.inl a) :=
+  ⟨fun _ _ => id, fun _ _ => id⟩
+
+/-- **The sum of two frames validates what both validate.** -/
+theorem valid_sumFrame_iff {World World' Atom : Type} (F : Frame World) (G : Frame World')
+    (φ : Formula Atom) : Valid (sumFrame F G) φ ↔ Valid F φ ∧ Valid G φ := by
+  have hl (V : Valuation (World ⊕ World') Atom) (w : World) :=
+    holds_comp_iff (F := F) (G := sumFrame F G) .inl
+      (by rintro w (v | v) <;> simp [sumFrame]) V w φ
+  have hr (V : Valuation (World ⊕ World') Atom) (w : World') :=
+    holds_comp_iff (F := G) (G := sumFrame F G) .inr
+      (by rintro w (v | v) <;> simp [sumFrame]) V w φ
+  constructor
+  · exact fun h => ⟨fun V w => (hl (Sum.elim V fun _ _ => True) w).mp (h _ _),
+      fun V w => (hr (Sum.elim (fun _ _ => True) V) w).mp (h _ _)⟩
+  · rintro ⟨h, h'⟩ V (w | w)
+    exacts [(hl V w).mpr (h _ w), (hr V w).mpr (h' _ w)]
+
+/-- So `□⊥` holds on two dead ends and not on a dead end beside two steps. -/
+example : Valid (sumFrame deadEnd deadEnd) (.box (.falsum : Formula Unit)) ∧
+    ¬ Valid (sumFrame deadEnd twoStep) (.box (.falsum : Formula Unit)) :=
+  ⟨(valid_sumFrame_iff _ _ _).mpr ⟨fun _ _ _ h => h.elim, fun _ _ _ h => h.elim⟩,
+    fun h => ((valid_sumFrame_iff _ _ _).mp h).2 (fun _ _ => True) false true ⟨rfl, rfl⟩⟩
+
+/-! ### The countermodel -/
+
+/-- The countermodel for `□⊥` has two worlds. The first makes `□⊥` false and sees the second, which
+makes it true and sees nothing. -/
+example : worlds (.box (.falsum : Formula Unit)) = {∅, {.box .falsum}} ∧
+    Sees (.box (.falsum : Formula Unit)) ∅ {.box .falsum} ∧
+    ∀ X ∈ worlds (.box (.falsum : Formula Unit)), ¬ Sees (.box .falsum) {.box .falsum} X := by
+  decide
+
+/-- The countermodel for a formula that is no theorem refutes it: `□p` fails at some world. -/
+example : ∃ X, ¬ Holds (counterFrame (.box p)) (fun X a => .atom a ∈ X.1) X (.box p) := by
+  by_contra h
+  push Not at h
+  exact (by decide : ¬ Proves (.box p)) (proves_iff_forall_worlds.mpr fun X hX =>
+    (holds_counterFrame_iff subset_rfl ⟨X, hX⟩).mp (h ⟨X, hX⟩))
+
+/-- A diamond enters the construction as `¬□¬`. -/
+example : base (.diamond p) = {.box (neg p), p} ∧ boxed (.imp (.box p) (.diamond p)) = {p, neg p} ∧
+    peval ∅ (.diamond p) = true ∧ peval {.box (neg p)} (.diamond p) = false := by decide
+
 /-! ### Completeness and compactness -/
 
 /-- One frame is not enough: `□⊥` is valid on the GL frame with one world and is not a theorem. -/

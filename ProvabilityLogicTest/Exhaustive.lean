@@ -3,6 +3,7 @@ Copyright (c) 2026 Moritz Brantner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Brantner
 -/
+import ModalLogic.Decide
 import ProvabilityLogic
 
 /-! The decision procedure for GL against a search through finite frames, for all formulas of small
@@ -11,12 +12,6 @@ size. -/
 namespace ProvabilityLogicTest.Exhaustive
 
 open ProvabilityLogic ModalLogic Formula
-
-/-- The frame given by a relation with values in `Bool`. -/
-def frameOf {n : ℕ} (r : Fin n → Fin n → Bool) : Frame (Fin n) := ⟨fun w v => r w v = true⟩
-
-instance {n : ℕ} (r : Fin n → Fin n → Bool) : DecidableRel (frameOf r).access :=
-  fun w v => inferInstanceAs (Decidable (r w v = true))
 
 /-- The relation on `Fin n` whose graph is given by the bits of a number. -/
 def rel (n code : ℕ) (w v : Fin n) : Bool := code.testBit (w.val * n + v.val)
@@ -32,7 +27,7 @@ def strictOrders (n : ℕ) : List (Fin n → Fin n → Bool) :=
 of the worlds, given by the bits of a number. -/
 def validOn (frames : List ((n : ℕ) × (Fin n → Fin n → Bool))) (φ : Formula Unit) : Bool :=
   frames.all fun ⟨n, r⟩ => (List.range (2 ^ n)).all fun c =>
-    decide (∀ w : Fin n, Holds (frameOf r) (fun w _ => c.testBit w.val = true) w φ)
+    decide (∀ w : Fin n, Holds (.ofBool r) (fun w _ => c.testBit w.val = true) w φ)
 
 /-- Formulas with one atom and at most the given depth. -/
 def formulas : ℕ → List (Formula Unit)

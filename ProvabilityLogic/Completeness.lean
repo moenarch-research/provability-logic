@@ -67,18 +67,6 @@ theorem Proves.of_list {φ : Formula Atom} (H : List (Formula Atom)) (hH : ∀ �
       (hH ψ List.mem_cons_self)
     exact (hv.imp_iff _ _).mpr fun hψ => h v hv (List.forall_mem_cons.mpr ⟨hψ, hvH⟩)
 
-/-- The implication from the formulas of a list to `φ`. -/
-def impList (L : List (Formula Atom)) (φ : Formula Atom) : Formula Atom :=
-  L.foldr .imp φ
-
-theorem IsBoolean.impList_iff {v : Formula Atom → Prop} (hv : BoolVal v) (L : List (Formula Atom))
-    (φ : Formula Atom) : v (impList L φ) ↔ ((∀ ψ ∈ L, v ψ) → v φ) := by
-  induction L with
-  | nil => simp [impList]
-  | cons ψ L ih =>
-    change v (.imp ψ (impList L φ)) ↔ _
-    rw [hv.imp_iff, ih, List.forall_mem_cons, and_imp]
-
 /-- If `φ` follows from formulas together with their boxes, then `□φ` follows from the boxes. -/
 theorem Proves.box_impList {L : List (Formula Atom)} {φ : Formula Atom}
     (h : Proves (impList (L.map fun ψ => conj (.box ψ) ψ) φ)) :
@@ -90,8 +78,8 @@ theorem Proves.box_impList {L : List (Formula Atom)} {φ : Formula Atom}
       simp only [List.map_cons, hv.impList_iff, hv.imp_iff, List.forall_mem_cons]
       tauto
     have h₂ : Proves (.imp (.box ψ) (.box (conj (.box ψ) ψ))) :=
-      (Proves.axiom4 ψ).of₂ (.box_conj (.box ψ) ψ) fun v hv => by
-        simp only [hv.imp_iff]
+      (Proves.axiom4 ψ).of₂ (KProves.box_conj_iff (.box ψ) ψ) fun v hv => by
+        simp only [hv.imp_iff, hv.biimp_iff, hv.conj_iff]
         tauto
     refine h₁.of₃ h₂ (.axiomK (conj (.box ψ) ψ) φ) fun v hv => ?_
     simp only [List.map_cons, hv.impList_iff, hv.imp_iff, List.forall_mem_cons]
@@ -120,6 +108,7 @@ def boxed : Formula Atom → Finset (Formula Atom)
   | .box φ => insert φ (boxed φ)
   | .diamond φ => insert (neg φ) (boxed φ)
 
+/-- `boxed φ` contains exactly the formulas whose boxes belong to `base φ`. -/
 theorem mem_boxed {φ ψ : Formula Atom} : ψ ∈ boxed φ ↔ .box ψ ∈ base φ := by
   induction φ <;> simp_all [boxed, base]
 
@@ -284,11 +273,13 @@ theorem mem_worlds_iff {φ : Formula Atom} {X : Finset (Formula Atom)} :
 /-- The frame of the countermodel for `φ`. -/
 def counterFrame (φ : Formula Atom) : Frame (worlds φ) := ⟨fun X Y => Sees φ X.1 Y.1⟩
 
+/-- The frame of the countermodel is transitive. -/
 theorem transitive_counterFrame (φ : Formula Atom) : (counterFrame φ).Transitive :=
   fun _ _ _ hXY hYZ => ⟨fun ψ hψ hX => hYZ.1 ψ hψ (hXY.1 ψ hψ hX).1,
     let ⟨ψ, hψ, hY, hX⟩ := hXY.2
     ⟨ψ, hψ, (hYZ.1 ψ hψ hY).1, hX⟩⟩
 
+/-- In the frame of the countermodel no world sees itself. -/
 theorem irreflexive_counterFrame (φ : Formula Atom) : Irreflexive (counterFrame φ) :=
   fun _ h => lt_irrefl _ h.missing_lt
 
@@ -373,7 +364,7 @@ theorem exists_proves_of_notMem_layer {φ : Formula Atom} {n : ℕ} {X : Finset 
         refine absurd (fun ξ hξ => ?_) (hθ' Y hY' v hv (hH.1 _ (List.mem_map.mpr
           ⟨Y, Finset.mem_toList.mpr ((hbad Y).mpr hY'), rfl⟩)))
         simp [Y, hξ]
-    refine ⟨impList (L.map .box) (.box χ), key.box_impList.of₂ (.loeb χ) fun v hv h₁ h₂ => ?_,
+    refine ⟨impList (L.map .box) (.box χ), key.box_impList.of₂ (Proves.loeb χ) fun v hv h₁ h₂ => ?_,
       fun v hv hθv hvX => hχX ?_⟩
     · rw [hv.impList_iff] at h₁ ⊢
       exact fun h => (hv.imp_iff _ _).mp h₂ (h₁ h)
@@ -422,19 +413,8 @@ end Assignments
 
 /-- Validity is carried along an equivalence of worlds. -/
 theorem valid_of_equiv {World' : Type*} (e : World ≃ World') {F : Frame World} {φ : Formula Atom}
-    (h : Valid (⟨fun a b => F.access (e.symm a) (e.symm b)⟩ : Frame World') φ) : Valid F φ := by
-  intro V w
-  have key : ∀ (ψ : Formula Atom) (a : World'),
-      Holds ⟨fun a b => F.access (e.symm a) (e.symm b)⟩ (fun a => V (e.symm a)) a ψ ↔
-        Holds F V (e.symm a) ψ := by
-    intro ψ
-    induction ψ with
-    | atom a => exact fun _ => Iff.rfl
-    | falsum => exact fun _ => Iff.rfl
-    | imp ψ χ ih₁ ih₂ => exact fun a => imp_congr (ih₁ a) (ih₂ a)
-    | box ψ ih => exact fun a => e.symm.forall_congr fun b => imp_congr Iff.rfl (ih b)
-    | diamond ψ ih => exact fun a => e.symm.exists_congr fun b => and_congr Iff.rfl (ih b)
-  simpa using (key φ (e w)).mp (h _ (e w))
+    (h : Valid (F.comap e.symm) φ) : Valid F φ := fun V w => by
+  simpa using (holds_comap F V e.symm.surjective (e w) φ).mp (h _ (e w))
 
 /-- **Completeness of GL for finite frames** (Segerberg). A formula is a theorem of GL if and only
 if it is valid on all finite transitive irreflexive frames. -/
@@ -466,6 +446,7 @@ def addRoot (F : Frame World) : Frame (Option World) where
     | some w, some v => F.access w v
     | _, none => False
 
+/-- A finite GL frame with a new root is a GL frame. -/
 theorem isGL_addRoot [Finite World] {F : Frame World} (h : IsGL F) : IsGL (addRoot F) := by
   refine isGL_of_finite ?_ ?_
   · rintro (_ | w) (_ | v) (_ | u) h₁ h₂
@@ -484,6 +465,7 @@ def sumFrame {World' : Type*} (F : Frame World) (G : Frame World') : Frame (Worl
     | .inr w, .inr v => G.access w v
     | _, _ => False
 
+/-- Two finite GL frames side by side form a GL frame. -/
 theorem isGL_sumFrame {World' : Type*} [Finite World] [Finite World'] {F : Frame World}
     {G : Frame World'} (hF : IsGL F) (hG : IsGL G) : IsGL (sumFrame F G) := by
   refine isGL_of_finite ?_ ?_

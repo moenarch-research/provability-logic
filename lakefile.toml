@@ -1,5 +1,5 @@
 name = "ProvabilityLogic"
-version = "0.1.0"
+version = "0.2.0"
 description = "Provability logic GL: Löb frames, a Hilbert system with completeness for finite frames, and Löb's theorem from the derivability conditions and fixed points"
 keywords = ["logic", "modal logic", "provability logic", "incompleteness"]
 homepage = "https://moenarch-research.github.io/provability-logic/"
@@ -16,7 +16,7 @@ relaxedAutoImplicit = false
 [[require]]
 name = "ModalLogic"
 git = "https://github.com/moenarch-research/modal-logic"
-rev = "v0.1.0"
+rev = "v0.2.0"
 
 [[lean_lib]]
 name = "ProvabilityLogic"

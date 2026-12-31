@@ -13,10 +13,9 @@ The provability logic GL (Gödel–Löb), in Lean 4 on top of Mathlib and [modal
 | [`ProvabilityLogic.Frame`](ProvabilityLogic/Frame.lean) | the frames of Löb’s formula are the transitive, conversely well-founded ones; on finite frames these are the transitive irreflexive ones; fixed points of modalized formulas are unique |
 | [`ProvabilityLogic.Hilbert`](ProvabilityLogic/Hilbert.lean) | a Hilbert system for GL, its soundness, the derivation of axiom 4, Löb’s rule, substitution, and what GL does not prove |
 | [`ProvabilityLogic.Completeness`](ProvabilityLogic/Completeness.lean) | completeness for finite frames and for all GL frames, `Decidable (Proves φ)`, the modal disjunction property, failure of compactness |
-| [`ProvabilityLogic.Decide`](ProvabilityLogic/Decide.lean) | truth in a finite model, and validity on a finite frame for finitely many atoms, are decidable |
 | [`ProvabilityLogic.Arithmetic`](ProvabilityLogic/Arithmetic.lean) | theories with a provability operator that satisfies the Hilbert–Bernays–Löb conditions and has the fixed points of `□X → A`: Löb’s theorem and Gödel’s second incompleteness theorem, also inside the theory, and arithmetical soundness of GL |
 
-The box is read as “it is provable that”. The formulas, frames and validity are those of `ModalLogic`.
+The box is read as “it is provable that”. The formulas, frames and validity are those of `ModalLogic`. `Proves` is its `KProves`, derivability in K with additional axioms, for the instances of Löb’s scheme. So its derived rules apply, such as `KProves.box_mono`. To decide truth and validity on finite frames, import `ModalLogic.Decide`.
 
 For example:
 
@@ -33,10 +32,10 @@ Add this to `lakefile.toml`:
 [[require]]
 name = "ProvabilityLogic"
 git = "https://github.com/moenarch-research/provability-logic"
-rev = "v0.1.0"
+rev = "v0.2.0"
 ```
 
-Then `import ProvabilityLogic`, or a single module. Version 0.1.0 is built with Lean 4.37.1 and Mathlib v4.37.1. Names may still change before 1.0.
+Then `import ProvabilityLogic`, or a single module. Version 0.2.0 is built with Lean 4.37.1 and Mathlib v4.37.1. Names may still change before 1.0.
 
 ## Scope
 
